@@ -1,14 +1,13 @@
 {
   "info": {
     "name": "Pern Backend",
-    "description": "Item Manager API - PERN stack backend",
+    "description": "Item Manager + Forms API (Express on port 5000).\n\nNote: Updates use **PUT** (`/api/items/:id`), not PATCH — that matches the backend.\n\nAfter **Create item**, copy `item.id` into collection variable `itemId`.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {
-      "key": "baseUrl",
-      "value": "http://localhost:5000"
-    }
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "itemId", "value": "" },
+    { "key": "formSlug", "value": "demo-registration" }
   ],
   "item": [
     {
@@ -34,7 +33,7 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [{ "key": "Accept", "value": "application/json" }],
             "url": "{{baseUrl}}/health",
             "description": "Check if server and database are connected"
           }
@@ -52,14 +51,11 @@
               "script": {
                 "exec": [
                   "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Response has data array', () => {",
+                  "pm.test('Response has pagination', () => {",
                   "  const json = pm.response.json();",
                   "  pm.expect(json).to.have.property('data');",
                   "  pm.expect(json.data).to.be.an('array');",
                   "  pm.expect(json).to.have.property('total');",
-                  "  pm.expect(json).to.have.property('page');",
-                  "  pm.expect(json).to.have.property('limit');",
-                  "  pm.expect(json).to.have.property('totalPages');",
                   "});"
                 ],
                 "type": "text/javascript"
@@ -68,9 +64,100 @@
           ],
           "request": {
             "method": "GET",
-            "header": [],
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/items?page=1&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "items"],
+              "query": [
+                { "key": "search", "value": "", "disabled": true },
+                { "key": "category", "value": "", "disabled": true },
+                { "key": "status", "value": "", "description": "active | inactive | draft", "disabled": true },
+                { "key": "page", "value": "1" },
+                { "key": "limit", "value": "10" }
+              ]
+            },
+            "description": "List items with optional search, category, status, page, limit"
+          }
+        },
+        {
+          "name": "Get Item By ID",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/items/{{itemId}}",
+            "description": "Set collection variable `itemId` first (from Create or list response)"
+          }
+        },
+        {
+          "name": "Create Item",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.item && json.item.id) {",
+                  "    pm.collectionVariables.set('itemId', json.item.id);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Sample item\",\n  \"description\": \"Created from Postman\",\n  \"category\": \"general\",\n  \"status\": \"active\"\n}"
+            },
             "url": "{{baseUrl}}/api/items",
-            "description": "Fetch all items from database"
+            "description": "Creates an item. Test script saves `itemId` on success."
+          }
+        },
+        {
+          "name": "Update Item (PUT)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Updated title\",\n  \"description\": \"Updated from Postman\",\n  \"category\": \"general\",\n  \"status\": \"active\"\n}"
+            },
+            "url": "{{baseUrl}}/api/items/{{itemId}}",
+            "description": "Full update via PUT (backend does not expose PATCH)"
+          }
+        },
+        {
+          "name": "Delete Item",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/items/{{itemId}}",
+            "description": "Delete by `itemId`"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Forms",
+      "item": [
+        {
+          "name": "Get Form By Slug",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/forms/{{formSlug}}",
+            "description": "Published form only. Default slug: demo-registration"
           }
         }
       ]

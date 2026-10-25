@@ -1,6 +1,7 @@
 import cors from 'cors';
 import express from 'express';
 import { pool } from './db/pool.js';
+import formsRouter from './routes/forms.js';
 import { globalRateLimit, writeLimiter } from './middleware/rateLimit.js';
 
 const app = express();
@@ -28,7 +29,11 @@ function mapItem(row: ItemRow) {
   };
 }
 
-app.use(cors());
+app.use(
+  cors({
+    origin: ['http://localhost:5174', 'http://localhost:3000'],
+  }),
+);
 app.use(express.json());
 
 app.get('/health', async (_req, res) => {
@@ -41,6 +46,7 @@ app.get('/health', async (_req, res) => {
 });
 
 app.use('/api', globalRateLimit);
+app.use('/api/forms',formsRouter);
 
 /*
  * GET /api/items — learning reference (commented; only one handler can be active).

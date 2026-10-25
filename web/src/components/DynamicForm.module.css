@@ -1,0 +1,111 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  max-width: 32rem;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.label {
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.requiredMark {
+  color: #dc2626;
+  margin-left: 0.15rem;
+}
+
+.input,
+.textarea,
+.select {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  font-size: 1rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 0.375rem;
+  background: #fff;
+  color: #0f172a;
+}
+
+.textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+.input:focus,
+.textarea:focus,
+.select:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 1px;
+  border-color: #3b82f6;
+}
+
+.radioGroup,
+.checkboxRow {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.radioOption,
+.checkboxOption {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 400;
+  cursor: pointer;
+}
+
+.radioOption input,
+.checkboxOption input {
+  width: 1rem;
+  height: 1rem;
+  margin: 0;
+}
+
+.submit {
+  margin-top: 0.5rem;
+  padding: 0.65rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: #0f172a;
+  border: none;
+  border-radius: 0.375rem;
+  cursor: pointer;
+  align-self: flex-start;
+}
+
+.submit:hover {
+  background: #1e293b;
+}
+
+.hint {
+  font-size: 0.8rem;
+  color: #64748b;
+}
+
+@media (prefers-color-scheme: dark) {
+  .input,
+  .textarea,
+  .select {
+    background: #171717;
+    border-color: #404040;
+    color: #ededed;
+  }
+
+  .submit {
+    background: #ededed;
+    color: #0a0a0a;
+  }
+
+  .submit:hover {
+    background: #d4d4d4;
+  }
+}

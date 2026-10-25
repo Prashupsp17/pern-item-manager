@@ -1,0 +1,27 @@
+.page {
+  max-width: 40rem;
+  margin: 0 auto;
+  padding: 2rem 1.25rem 3rem;
+}
+
+.header {
+  margin-bottom: 1.75rem;
+}
+
+.title {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 0.5rem;
+}
+
+.description {
+  color: #64748b;
+  line-height: 1.5;
+}
+
+@media (prefers-color-scheme: dark) {
+  .description {
+    color: #a3a3a3;
+  }
+}
