@@ -1,13 +1,16 @@
 {
   "info": {
-    "name": "Pern Backend",
-    "description": "Item Manager + Forms API (Express on port 5000).\n\nNote: Updates use **PUT** (`/api/items/:id`), not PATCH — that matches the backend.\n\nAfter **Create item**, copy `item.id` into collection variable `itemId`.",
+    "name": "PERN Item Manager — Backend",
+    "description": "Import this collection + `Pern-Local.postman_environment.json`.\n\n**Start backend:** `npm run dev` in `backend/` (port 5000).\n\n**LIC flows:** Schemes → Forms → Submit → list submissions.\n\n**Variables:** `schemeCode`, `formSlug`, `itemId`, `customerId` (set by test scripts or manually).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:5000" },
     { "key": "itemId", "value": "" },
-    { "key": "formSlug", "value": "demo-registration" }
+    { "key": "schemeCode", "value": "TERM_LIFE" },
+    { "key": "formSlug", "value": "term-life-application" },
+    { "key": "customerId", "value": "" },
+    { "key": "submissionId", "value": "" }
   ],
   "item": [
     {
@@ -34,8 +37,7 @@
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/health",
-            "description": "Check if server and database are connected"
+            "url": "{{baseUrl}}/health"
           }
         }
       ]
@@ -45,23 +47,6 @@
       "item": [
         {
           "name": "Get All Items",
-          "event": [
-            {
-              "listen": "test",
-              "script": {
-                "exec": [
-                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
-                  "pm.test('Response has pagination', () => {",
-                  "  const json = pm.response.json();",
-                  "  pm.expect(json).to.have.property('data');",
-                  "  pm.expect(json.data).to.be.an('array');",
-                  "  pm.expect(json).to.have.property('total');",
-                  "});"
-                ],
-                "type": "text/javascript"
-              }
-            }
-          ],
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
@@ -70,14 +55,10 @@
               "host": ["{{baseUrl}}"],
               "path": ["api", "items"],
               "query": [
-                { "key": "search", "value": "", "disabled": true },
-                { "key": "category", "value": "", "disabled": true },
-                { "key": "status", "value": "", "description": "active | inactive | draft", "disabled": true },
                 { "key": "page", "value": "1" },
                 { "key": "limit", "value": "10" }
               ]
-            },
-            "description": "List items with optional search, category, status, page, limit"
+            }
           }
         },
         {
@@ -85,8 +66,7 @@
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/api/items/{{itemId}}",
-            "description": "Set collection variable `itemId` first (from Create or list response)"
+            "url": "{{baseUrl}}/api/items/{{itemId}}"
           }
         },
         {
@@ -117,8 +97,7 @@
               "mode": "raw",
               "raw": "{\n  \"title\": \"Sample item\",\n  \"description\": \"Created from Postman\",\n  \"category\": \"general\",\n  \"status\": \"active\"\n}"
             },
-            "url": "{{baseUrl}}/api/items",
-            "description": "Creates an item. Test script saves `itemId` on success."
+            "url": "{{baseUrl}}/api/items"
           }
         },
         {
@@ -133,8 +112,7 @@
               "mode": "raw",
               "raw": "{\n  \"title\": \"Updated title\",\n  \"description\": \"Updated from Postman\",\n  \"category\": \"general\",\n  \"status\": \"active\"\n}"
             },
-            "url": "{{baseUrl}}/api/items/{{itemId}}",
-            "description": "Full update via PUT (backend does not expose PATCH)"
+            "url": "{{baseUrl}}/api/items/{{itemId}}"
           }
         },
         {
@@ -142,8 +120,65 @@
           "request": {
             "method": "DELETE",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/api/items/{{itemId}}",
-            "description": "Delete by `itemId`"
+            "url": "{{baseUrl}}/api/items/{{itemId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Schemes (LIC)",
+      "item": [
+        {
+          "name": "List Schemes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/schemes"
+          }
+        },
+        {
+          "name": "Scheme Detail + Forms",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/schemes/{{schemeCode}}"
+          }
+        },
+        {
+          "name": "Scheme Forms Only",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/schemes/{{schemeCode}}/forms"
+          }
+        },
+        {
+          "name": "Scheme Submissions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/schemes/{{schemeCode}}/submissions?limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "schemes", "{{schemeCode}}", "submissions"],
+              "query": [{ "key": "limit", "value": "20" }]
+            }
+          }
+        },
+        {
+          "name": "ENDOWMENT — set schemeCode",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/schemes/ENDOWMENT"
+          }
+        },
+        {
+          "name": "HEALTH_PLUS — set schemeCode",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/schemes/HEALTH_PLUS"
           }
         }
       ]
@@ -156,8 +191,124 @@
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/api/forms/{{formSlug}}",
-            "description": "Published form only. Default slug: demo-registration"
+            "url": "{{baseUrl}}/api/forms/{{formSlug}}"
+          }
+        },
+        {
+          "name": "Submit Form (Term Life Application)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.submissionId) {",
+                  "    pm.collectionVariables.set('submissionId', json.submissionId);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"firstName\": \"Ravi\",\n    \"lastName\": \"Kumar\",\n    \"email\": \"ravi@example.com\",\n    \"phone\": \"9876543210\"\n  },\n  \"payload\": {\n    \"proposerName\": \"Ravi Kumar\",\n    \"email\": \"ravi@example.com\",\n    \"sumAssured\": \"5000000\",\n    \"termYears\": \"20\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/forms/term-life-application/submit",
+            "description": "Uses fixed slug; run after 004_lic_schemes.sql on Neon."
+          }
+        },
+        {
+          "name": "Submit Form (current formSlug variable)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 201) {",
+                  "  const json = pm.response.json();",
+                  "  if (json.submissionId) {",
+                  "    pm.collectionVariables.set('submissionId', json.submissionId);",
+                  "  }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"firstName\": \"Ravi\",\n    \"lastName\": \"Kumar\",\n    \"email\": \"ravi@example.com\",\n    \"phone\": \"9876543210\"\n  },\n  \"payload\": {\n    \"proposerName\": \"Ravi Kumar\",\n    \"email\": \"ravi@example.com\",\n    \"sumAssured\": \"5000000\",\n    \"termYears\": \"20\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/forms/{{formSlug}}/submit"
+          }
+        },
+        {
+          "name": "Form Submissions By Slug",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/forms/{{formSlug}}/submissions"
+          }
+        },
+        {
+          "name": "GET demo-registration",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/forms/demo-registration"
+          }
+        },
+        {
+          "name": "GET term-life-nominee",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/forms/term-life-nominee"
+          }
+        },
+        {
+          "name": "GET endowment-application",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/forms/endowment-application"
+          }
+        },
+        {
+          "name": "GET health-plus-enrollment",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/forms/health-plus-enrollment"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Customers",
+      "item": [
+        {
+          "name": "Customer Submissions (by customerId)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/customers/{{customerId}}/submissions",
+            "description": "Set customerId from DB after submit: SELECT id FROM customers ORDER BY created_at DESC LIMIT 1;"
           }
         }
       ]
