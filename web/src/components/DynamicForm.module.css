@@ -91,6 +91,23 @@
   color: #64748b;
 }
 
+.success {
+  font-size: 0.95rem;
+  color: #15803d;
+  margin-top: 0.25rem;
+}
+
+.error {
+  font-size: 0.95rem;
+  color: #b91c1c;
+  margin-top: 0.25rem;
+}
+
+.submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 @media (prefers-color-scheme: dark) {
   .input,
   .textarea,

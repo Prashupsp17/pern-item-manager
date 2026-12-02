@@ -2,6 +2,8 @@ import cors from 'cors';
 import express from 'express';
 import { pool } from './db/pool.js';
 import formsRouter from './routes/forms.js';
+import schemesRouter from './routes/schemes.js';
+import customersRouter from './routes/customers.js';
 import { globalRateLimit, writeLimiter } from './middleware/rateLimit.js';
 
 const app = express();
@@ -46,7 +48,9 @@ app.get('/health', async (_req, res) => {
 });
 
 app.use('/api', globalRateLimit);
-app.use('/api/forms',formsRouter);
+app.use('/api/schemes', schemesRouter);
+app.use('/api/forms', formsRouter);
+app.use('/api/customers', customersRouter);
 
 /*
  * GET /api/items — learning reference (commented; only one handler can be active).

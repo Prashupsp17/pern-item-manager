@@ -7,7 +7,8 @@
   "variable": [
     { "key": "baseUrl", "value": "http://localhost:5000" },
     { "key": "itemId", "value": "" },
-    { "key": "formSlug", "value": "demo-registration" }
+    { "key": "formSlug", "value": "term-life-application" },
+    { "key": "schemeCode", "value": "TERM_LIFE" }
   ],
   "item": [
     {
@@ -149,6 +150,35 @@
       ]
     },
     {
+      "name": "Schemes (LIC)",
+      "item": [
+        {
+          "name": "List Schemes",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/schemes"
+          }
+        },
+        {
+          "name": "Scheme + Forms",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/schemes/{{schemeCode}}"
+          }
+        },
+        {
+          "name": "Scheme Submissions",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/schemes/{{schemeCode}}/submissions"
+          }
+        }
+      ]
+    },
+    {
       "name": "Forms",
       "item": [
         {
@@ -156,8 +186,30 @@
           "request": {
             "method": "GET",
             "header": [{ "key": "Accept", "value": "application/json" }],
-            "url": "{{baseUrl}}/api/forms/{{formSlug}}",
-            "description": "Published form only. Default slug: demo-registration"
+            "url": "{{baseUrl}}/api/forms/{{formSlug}}"
+          }
+        },
+        {
+          "name": "Submit Form",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Accept", "value": "application/json" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"customer\": {\n    \"firstName\": \"Ravi\",\n    \"lastName\": \"Kumar\",\n    \"email\": \"ravi@example.com\",\n    \"phone\": \"9876543210\"\n  },\n  \"payload\": {\n    \"proposerName\": \"Ravi Kumar\",\n    \"email\": \"ravi@example.com\",\n    \"sumAssured\": \"5000000\",\n    \"termYears\": \"20\"\n  }\n}"
+            },
+            "url": "{{baseUrl}}/api/forms/{{formSlug}}/submit"
+          }
+        },
+        {
+          "name": "Form Submissions List",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Accept", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/forms/{{formSlug}}/submissions"
           }
         }
       ]

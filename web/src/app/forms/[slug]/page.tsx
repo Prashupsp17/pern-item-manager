@@ -28,7 +28,7 @@ export default async function FormBySlugPage({ params }: PageProps) {
         <h1 className={styles.title}>{meta.title || form.name}</h1>
         {form.description && <p className={styles.description}>{form.description}</p>}
       </header>
-      <DynamicForm schema={form.schema} />
+      <DynamicForm formSlug={slug} schema={form.schema} />
     </div>
   );
 }
